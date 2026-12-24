@@ -104,7 +104,7 @@ internal class MiniBallView(
             FrameLayout.LayoutParams(sizePx, sizePx, Gravity.CENTER)
         )
 
-        val touchPadPx = (24 * density).roundToInt()
+        val touchPadPx = (32 * density).roundToInt()
     val params = WindowManager.LayoutParams(
     sizePx + touchPadPx,
     sizePx + touchPadPx,
