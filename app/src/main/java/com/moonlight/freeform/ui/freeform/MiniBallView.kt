@@ -108,7 +108,7 @@ internal class MiniBallView(
     val params = WindowManager.LayoutParams(
     sizePx + touchPadPx,
     sizePx + touchPadPx,
-            windowtype,
+            windowType,
             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
                     WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED or
                     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
