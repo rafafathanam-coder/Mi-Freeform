@@ -71,7 +71,7 @@ internal class MiniBallView(
         // The setting's semantics are "transparency": larger value means more transparent. Stored as 0~10 transparency,
         // converted here to View.alpha (0 fully transparent ~ 1 opaque) = 1 - transparency/10.
         val transparency = sp.getInt(KEY_BALL_ALPHA, DEFAULT_ALPHA).coerceIn(0, 10)
-        val alpha = (1f - transparency / 10f).coerceAtLeast(0.1f)
+        val alpha = (1f - transparency / 10f).coerceAtLeast(0.08f)
 
 
         val sizePx = (sizeDp * density).roundToInt()
@@ -104,7 +104,7 @@ internal class MiniBallView(
             FrameLayout.LayoutParams(sizePx, sizePx, Gravity.CENTER)
         )
 
-        val touchPadPx = (64 * density).roundToInt()
+        val touchPadPx = (24 * density).roundToInt()
     val params = WindowManager.LayoutParams(
     sizePx + touchPadPx,
     sizePx + touchPadPx,
