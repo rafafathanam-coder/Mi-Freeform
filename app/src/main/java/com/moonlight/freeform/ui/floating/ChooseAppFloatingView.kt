@@ -29,6 +29,7 @@ import com.moonlight.freeform.ui.view.WaveSideBarView
 import com.moonlight.freeform.utils.DiagnosticsLog
 import com.moonlight.freeform.utils.PackageUtils
 import com.moonlight.freeform.utils.PermissionUtils
+import com.moonlight.freeform.utils.IconUtils
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.first
 import java.util.*
@@ -274,7 +275,7 @@ class ChooseAppFloatingView(
                 val appInfo = launcherApps.getApplicationInfo(packageName, 0, userHandle)
                 val label = context.packageManager.getApplicationLabel(appInfo)
                 FloatingItemData(
-                    appInfo.loadIcon(context.packageManager),
+                    IconUtils.homeScreenIcon(context, appInfo, userHandle),
                     if (userId == 0) label else "$label-${context.getString(R.string.fenshen)}$userId",
                     lastLaunchActivity(launchers, packageName)
                 )

@@ -57,7 +57,7 @@ class AppsRecyclerAdapter<T>(
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val userId = UserHandle.getUserId(filterAllAppsList[position].user, filterAllAppsList[position].applicationInfo.uid)
         Glide.with(context)
-            .load(filterAllAppsList[position].applicationInfo.loadIcon(context.packageManager))
+            .load(filterAllAppsList[position].getBadgedIcon(0))
             .transition(DrawableTransitionOptions.withCrossFade())
             .into(holder.icon)
         holder.name.text = if (userId == 0) filterAllAppsList[position].label else "${filterAllAppsList[position].label}-${context.getString(R.string.fenshen)}${userId}"

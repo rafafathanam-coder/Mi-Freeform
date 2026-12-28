@@ -57,7 +57,7 @@ class AllAppsAdapter(
         val activityName = allAppsList[position].name
         try {
             Glide.with(context)
-                .load(applicationInfo.loadIcon(context.packageManager))
+                .load(allAppsList[position].getBadgedIcon(0))
                 .transition(DrawableTransitionOptions.withCrossFade())
                 .into(holder.icon)
             holder.appName.text = allAppsList[position].label

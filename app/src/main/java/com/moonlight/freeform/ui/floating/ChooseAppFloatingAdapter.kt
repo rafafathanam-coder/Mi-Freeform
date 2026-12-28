@@ -23,6 +23,7 @@ import com.moonlight.freeform.R
 import com.moonlight.freeform.ui.floating_apps_sort.FloatingAppsSortActivity
 import com.moonlight.freeform.ui.choose_apps.ChooseAppsActivity
 import com.moonlight.freeform.room.FreeFormAppsEntity
+import com.moonlight.freeform.utils.IconUtils
 import com.moonlight.freeform.ui.freeform.*
 import java.lang.reflect.Method
 
@@ -100,7 +101,7 @@ class ChooseAppFloatingAdapter(
                 } else {
                     try {
                         val appInfo = applicationInfo(stackConfig.packageName, stackConfig.userId)
-                        loadIconWithGlide(holder, appInfo)
+                        loadIconWithGlide(holder, appInfo, stackConfig.userId)
                         holder.appName.text = "${getLabel(appInfo, stackConfig.userId)}\n$runningText"
                         holder.click.setOnClickListener {
                             FreeformHelper.getMiniFreeformStackSet().get(position - 1).fromBackstage()
@@ -131,7 +132,7 @@ class ChooseAppFloatingAdapter(
                     // Not prewarmed (e.g. the panel was opened right after installing an app); fall back to the original on-demand lookup
                     try {
                         val appInfo = applicationInfo(packageName, entity.userId)
-                        loadIconWithGlide(holder, appInfo)
+                        loadIconWithGlide(holder, appInfo, entity.userId)
                         holder.appName.text = getLabel(appInfo, entity.userId)
                     } catch (e: PackageManager.NameNotFoundException) {}
                 }
@@ -167,9 +168,10 @@ class ChooseAppFloatingAdapter(
         return launcherApps.getApplicationInfo(packageName, 0, userHandle)
     }
 
-    private fun loadIconWithGlide(holder: ViewHolder, appInfo: ApplicationInfo) {
+    private fun loadIconWithGlide(holder: ViewHolder, appInfo: ApplicationInfo, userId: Int) {
+        val userHandle = userHandleMap[userId] ?: userHandleMap[0]!!
         Glide.with(context)
-            .load(appInfo.loadIcon(context.packageManager))
+            .load(IconUtils.homeScreenIcon(context, appInfo, userHandle))
             .transition(DrawableTransitionOptions.withCrossFade())
             .into(holder.icon)
     }

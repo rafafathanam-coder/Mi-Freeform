@@ -541,6 +541,12 @@ class ForegroundService : Service(), SharedPreferences.OnSharedPreferenceChangeL
         val root = floatView.findViewById<View>(R.id.root)
 
         root.setOnTouchListener(this)
+        // Gesture navigation (Android 10+): stop the system "back" swipe from stealing touches that start on the handle.
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+            root.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
+                v.systemGestureExclusionRects = listOf(android.graphics.Rect(0, 0, v.width, v.height))
+            }
+        }
 
         //Sidebar size can be adjusted in settings (dp), converted to pixels here; the position stores pixel offsets offsetX/offsetY
         val density = resources.displayMetrics.density
@@ -557,7 +563,8 @@ class ForegroundService : Service(), SharedPreferences.OnSharedPreferenceChangeL
             // which the user sees as the whole app "force-closing". Guard here; worst case the handle isn't shown, without dragging down the process.
             try {
                 windowManager.addView(floatView, windowLayoutParams.apply {
-                    //X: convert the "edge distance" to window x, see handleWindowX for geometry details
+                    anchorToScreenEdge()
+                    //X: distance from that edge
                     x = handleWindowX(config.offsetX, floatingButtonWidth)
                     //Y: screen center is 0, draggable up/down to ±screenHeight/2
                     y = max(screenHeight / -2, min(screenHeight / 2, config.offsetY))
@@ -626,6 +633,7 @@ class ForegroundService : Service(), SharedPreferences.OnSharedPreferenceChangeL
             windowManager.updateViewLayout(
                 floatView,
                 windowLayoutParams.apply {
+                    anchorToScreenEdge()
                     this.width = width
                     this.height = height
                     x = handleWindowX(config.offsetX, width)
@@ -637,16 +645,22 @@ class ForegroundService : Service(), SharedPreferences.OnSharedPreferenceChangeL
     }
 
     /**
-     * "edge inset" -> window x. The overlay window sets no gravity, so the system places it at the screen center;
-     * measured frame.left = (screenWidth - width) / 2 + x, so first compute the desired absolute left edge, then subtract this centering baseline.
-     * Must not write positionX * ((screenWidth - width) / 2 - inset): integer division is 1 short at odd pixel widths,
-     * and the right-side baseline gets multiplied twice, leaving a 1px gap at the screen edge for widths like 4dp(11px), which looks like a wrong width.
-     * positionX only uses -1 for the left side; everything else (1 for right, and anomalous values in old data) is treated as the right side.
+     * Anchors the handle to its screen edge, so X-axis position 0 is flush with that edge however wide the app area is.
+     * In landscape it may also use the strip beside the front camera, which Android otherwise keeps overlays out of.
+     * A side navigation bar is still respected while it is visible (the handle must not end up underneath it).
      */
+    private fun WindowManager.LayoutParams.anchorToScreenEdge() {
+        gravity = (if (config.positionX < 0) Gravity.LEFT else Gravity.RIGHT) or Gravity.CENTER_VERTICAL
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+            layoutInDisplayCutoutMode =
+                if (screenRotation == Configuration.ORIENTATION_LANDSCAPE) WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                else WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT
+        }
+    }
+
+    /** Window x = distance from the anchored edge, limited to half the screen. */
     private fun handleWindowX(inset: Int, width: Int): Int {
-        val maxInset = (screenWidth - width) / 2
-        val d = max(0, min(maxInset, inset))
-        return (if (config.positionX < 0) d else screenWidth - width - d) - maxInset
+        return max(0, min((screenWidth - width) / 2, inset))
     }
 
     private fun getFloatingConfig(): FloatingConfig {

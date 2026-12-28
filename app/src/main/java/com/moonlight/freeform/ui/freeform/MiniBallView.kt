@@ -14,6 +14,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import com.moonlight.freeform.R
 import com.moonlight.freeform.app.MiFreeform
+import com.moonlight.freeform.utils.IconUtils
 import com.moonlight.freeform.utils.PermissionUtils
 import kotlin.math.roundToInt
 
@@ -244,7 +245,7 @@ internal class MiniBallView(
             val config = freeformView.config
             val pm = context.packageManager
             val info = pm.getApplicationInfo(config.packageName, 0)
-            pm.getApplicationIcon(info)
+            IconUtils.homeScreenIcon(context, info, IconUtils.userHandle(context, config.userId))
         } catch (e: Exception) {
             Log.w(TAG, "miniball_icon_failed", e)
             android.graphics.drawable.GradientDrawable().apply {

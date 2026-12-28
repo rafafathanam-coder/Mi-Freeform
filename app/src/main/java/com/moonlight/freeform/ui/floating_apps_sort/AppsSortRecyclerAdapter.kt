@@ -19,6 +19,7 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions
 import com.moonlight.freeform.R
 import com.moonlight.freeform.room.FreeFormAppsEntity
+import com.moonlight.freeform.utils.IconUtils
 
 /**
  * @author sunshine
@@ -58,7 +59,7 @@ class AppsSortRecyclerAdapter(
         val userHandle = if (userHandleMap.containsKey(appsList[position].userId)) userHandleMap[appsList[position].userId]!! else userHandleMap[0]!!
         val applicationInfo = launcherApps.getApplicationInfo(appsList[position].packageName, 0, userHandle)
         Glide.with(context)
-            .load(applicationInfo.loadIcon(context.packageManager))
+            .load(IconUtils.homeScreenIcon(context, applicationInfo, userHandle))
             .transition(DrawableTransitionOptions.withCrossFade())
             .into(holder.icon)
         holder.name.text = getLabel(applicationInfo, appsList[position].userId)
